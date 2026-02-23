@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Borgiyo Jo — Startup Growth Engineering Studio</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #050507;
+  --bg2: #0a0a0e;
+  --surface: #101016;
+  --border: rgba(255,255,255,0.07);
+  --border-hi: rgba(255,255,255,0.13);
+  --white: #f0efe8;
+  --muted: rgba(240,239,232,0.45);
+  --dim: rgba(240,239,232,0.2);
+  --accent: #d4ff47;
+  --accent2: #00cfff;
+  --serif: Georgia, 'Times New Roman', serif;
+  --mono: 'Courier New', Courier, monospace;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--white); font-family: var(--mono); overflow-x: hidden; cursor: none; }
+#cur { position: fixed; width: 8px; height: 8px; background: var(--accent); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); mix-blend-mode: difference; }
+#cur-ring { position: fixed; width: 32px; height: 32px; border: 1px solid rgba(212,255,71,0.35); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: all 0.15s ease; }
+nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 22px 48px; border-bottom: 1px solid transparent; transition: all 0.4s; }
+nav.scrolled { background: rgba(5,5,7,0.92); backdrop-filter: blur(16px); border-bottom-color: var(--border); }
+.nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--white); }
+.nav-logo-mark { width: 34px; height: 34px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; color: #050507; line-height: 1; }
+.nav-logo-text { font-family: var(--serif); font-size: 1.05rem; font-weight: 700; }
+.nav-links { display: flex; align-items: center; gap: 36px; }
+.nav-links a { text-decoration: none; color: var(--muted); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; transition: color 0.2s; }
+.nav-links a:hover { color: var(--white); }
+.nav-cta { background: var(--accent); color: #050507 !important; padding: 9px 20px; border-radius: 6px; font-weight: 700 !important; }
+.nav-menu-btn { display: none; background: none; border: none; color: var(--white); font-size: 1.4rem; cursor: none; }
+#hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 140px 48px 80px; position: relative; overflow: hidden; }
+.hero-bg { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 60% 50% at 70% 40%, rgba(212,255,71,0.07) 0%, transparent 60%), radial-gradient(ellipse 40% 60% at 20% 80%, rgba(0,207,255,0.04) 0%, transparent 55%); }
+.hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px); background-size: 60px 60px; pointer-events: none; }
+.hero-eyebrow { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; opacity: 0; animation: fadeUp 0.7s ease 0.2s forwards; }
+.hero-eyebrow-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; }
+.hero-eyebrow span { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.hero-title { font-family: var(--serif); font-size: clamp(2.8rem, 7vw, 6.2rem); font-weight: 700; line-height: 1.04; letter-spacing: -0.02em; max-width: 900px; opacity: 0; animation: fadeUp 0.8s ease 0.35s forwards; }
+.hero-title em { font-style: italic; color: var(--accent); }
+.hero-sub { margin-top: 28px; font-size: 0.95rem; color: var(--muted); max-width: 500px; line-height: 1.8; opacity: 0; animation: fadeUp 0.8s ease 0.5s forwards; }
+.hero-actions { display: flex; align-items: center; gap: 20px; margin-top: 44px; opacity: 0; animation: fadeUp 0.8s ease 0.65s forwards; }
+.btn-primary { display: inline-flex; align-items: center; gap: 10px; background: var(--accent); color: #050507; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-family: var(--mono); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; transition: opacity 0.2s, transform 0.2s; }
+.btn-primary:hover { opacity: 0.88; transform: translateY(-2px); }
+.btn-secondary { display: inline-flex; align-items: center; gap: 10px; color: var(--white); text-decoration: none; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; border-bottom: 1px solid var(--border-hi); padding-bottom: 2px; transition: border-color 0.2s; }
+.btn-secondary:hover { border-color: var(--white); }
+.hero-stats { display: flex; gap: 48px; margin-top: 80px; padding-top: 40px; border-top: 1px solid var(--border); opacity: 0; animation: fadeUp 0.8s ease 0.8s forwards; flex-wrap: wrap; }
+.stat-num { font-family: var(--serif); font-size: 2rem; font-weight: 700; color: var(--accent); line-height: 1; }
+.stat-label { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 6px; }
+.marquee-wrap { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 18px 0; overflow: hidden; background: var(--bg2); }
+.marquee-track { display: flex; gap: 0; width: max-content; animation: marquee 28s linear infinite; }
+.marquee-item { display: flex; align-items: center; gap: 24px; padding: 0 32px; font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.marquee-dot { width: 4px; height: 4px; background: var(--accent); border-radius: 50%; flex-shrink: 0; }
+section { padding: 120px 48px; }
+.section-eyebrow { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.section-eyebrow span { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+.section-eyebrow::after { content: ''; flex: 0 0 40px; height: 1px; background: var(--accent); }
+.section-title { font-family: var(--serif); font-size: clamp(2rem, 4vw, 3.4rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+.section-title em { font-style: italic; color: var(--accent); }
+.section-sub { margin-top: 16px; color: var(--muted); font-size: 0.88rem; line-height: 1.8; max-width: 480px; }
+#services { background: var(--bg2); }
+.services-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 64px; flex-wrap: wrap; gap: 24px; }
+.services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.service-card { background: var(--surface); padding: 40px 36px; position: relative; overflow: hidden; transition: background 0.3s; }
+.service-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 0.4s ease; }
+.service-card:hover { background: #161620; }
+.service-card:hover::before { transform: scaleX(1); }
+.service-num { font-size: 0.62rem; letter-spacing: 0.2em; color: var(--dim); margin-bottom: 28px; }
+.service-icon { width: 44px; height: 44px; border: 1px solid var(--border-hi); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; font-size: 1.2rem; }
+.service-name { font-family: var(--serif); font-size: 1.2rem; font-weight: 700; margin-bottom: 14px; }
+.service-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.8; margin-bottom: 24px; }
+.service-items { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+.service-items li { font-size: 0.72rem; color: var(--dim); display: flex; align-items: center; gap: 8px; }
+.service-items li::before { content: '→'; color: var(--accent); font-size: 0.7rem; }
+#methodology { background: var(--bg); }
+.method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; margin-top: 64px; }
+.method-steps { display: flex; flex-direction: column; gap: 0; }
+.method-step { display: flex; gap: 24px; padding: 28px 0; border-bottom: 1px solid var(--border); cursor: default; transition: all 0.2s; }
+.method-step:first-child { border-top: 1px solid var(--border); }
+.method-step:hover .method-step-name { color: var(--accent); }
+.step-num { font-size: 0.62rem; color: var(--dim); letter-spacing: 0.1em; padding-top: 4px; flex-shrink: 0; width: 28px; }
+.method-step-body { flex: 1; }
+.method-step-name { font-family: var(--serif); font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; transition: color 0.2s; }
+.method-step-desc { font-size: 0.76rem; color: var(--muted); line-height: 1.8; }
+.method-arrow { color: var(--dim); padding-top: 2px; transition: color 0.2s; }
+.method-step:hover .method-arrow { color: var(--accent); }
+.method-visual { position: sticky; top: 120px; }
+.method-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 40px; }
+.method-box-title { font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin-bottom: 24px; }
+.engine-name { font-family: var(--serif); font-size: 1.6rem; font-weight: 700; margin-bottom: 8px; }
+.engine-tm { color: var(--accent); }
+.engine-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.8; margin-bottom: 32px; }
+.engine-phases { display: flex; flex-direction: column; gap: 12px; }
+.engine-phase { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px solid var(--border); }
+.phase-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.phase-text { font-size: 0.76rem; color: var(--muted); }
+.phase-text strong { color: var(--white); display: block; margin-bottom: 2px; }
+#work { background: var(--bg); }
+.work-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 64px; }
+.work-item { position: relative; overflow: hidden; aspect-ratio: 4/3; background: var(--surface); cursor: none; }
+.work-item-bg { position: absolute; inset: 0; transition: transform 0.5s ease; display: flex; align-items: center; justify-content: center; }
+.work-item:hover .work-item-bg { transform: scale(1.04); }
+.work-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(5,5,7,0.92) 0%, transparent 55%); display: flex; flex-direction: column; justify-content: flex-end; padding: 32px; opacity: 0; transition: opacity 0.3s; }
+.work-item:hover .work-overlay { opacity: 1; }
+.work-label { font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.work-title { font-family: var(--serif); font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; }
+.work-type { font-size: 0.72rem; color: var(--muted); }
+.work-always { position: absolute; bottom: 20px; left: 24px; }
+.work-tag { display: inline-block; background: rgba(5,5,7,0.7); border: 1px solid var(--border); padding: 5px 12px; border-radius: 50px; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+#pricing { background: var(--bg2); }
+.pricing-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; margin-top: 64px; }
+.pricing-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 40px 32px; position: relative; transition: border-color 0.3s, transform 0.3s; }
+.pricing-card:hover { border-color: var(--border-hi); transform: translateY(-4px); }
+.pricing-card.featured { border-color: var(--accent); background: #111109; }
+.featured-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #050507; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; padding: 5px 14px; border-radius: 50px; }
+.pricing-tier { font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+.pricing-name { font-family: var(--serif); font-size: 1.4rem; font-weight: 700; margin-bottom: 8px; }
+.pricing-tm { color: var(--accent); font-size: 0.9rem; }
+.pricing-price { font-family: var(--serif); font-size: 2.2rem; font-weight: 700; margin: 20px 0 6px; }
+.pricing-price span { font-size: 1rem; color: var(--muted); font-family: var(--mono); }
+.pricing-billing { font-size: 0.7rem; color: var(--dim); margin-bottom: 28px; }
+.pricing-divider { height: 1px; background: var(--border); margin-bottom: 24px; }
+.pricing-features { list-style: none; display: flex; flex-direction: column; gap: 11px; margin-bottom: 32px; }
+.pricing-features li { display: flex; align-items: flex-start; gap: 10px; font-size: 0.76rem; color: var(--muted); line-height: 1.5; }
+.pricing-features li::before { content: '✓'; color: var(--accent); flex-shrink: 0; font-weight: 700; }
+.pricing-btn { display: block; width: 100%; padding: 13px; border-radius: 8px; font-family: var(--mono); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; text-align: center; text-decoration: none; cursor: none; transition: all 0.2s; }
+.pricing-btn-outline { border: 1px solid var(--border-hi); color: var(--white); background: transparent; }
+.pricing-btn-outline:hover { border-color: var(--white); }
+.pricing-btn-filled { background: var(--accent); color: #050507; border: none; }
+.pricing-btn-filled:hover { opacity: 0.88; }
+#about { background: var(--bg2); }
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; margin-top: 64px; }
+.about-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 40px; }
+.about-card-header { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+.about-avatar { width: 52px; height: 52px; background: linear-gradient(135deg, var(--accent), #80ff00); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: #050507; font-weight: 900; }
+.about-name { font-family: var(--serif); font-size: 1.1rem; font-weight: 700; }
+.about-role { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 2px; }
+.about-quote { font-family: var(--serif); font-size: 1.05rem; font-style: italic; color: var(--muted); line-height: 1.7; margin-bottom: 28px; }
+.about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.about-stat { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.about-stat-num { font-family: var(--serif); font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+.about-stat-label { font-size: 0.65rem; color: var(--dim); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 4px; }
+.about-narrative { font-family: var(--serif); font-size: 1.1rem; line-height: 1.75; color: var(--muted); margin-bottom: 28px; margin-top: 24px; }
+.about-narrative strong { color: var(--white); }
+.roadmap { display: flex; flex-direction: column; gap: 16px; }
+.roadmap-item { display: flex; gap: 16px; align-items: flex-start; padding: 16px; border: 1px solid var(--border); border-radius: 10px; transition: border-color 0.2s; }
+.roadmap-item:hover { border-color: var(--accent); }
+.roadmap-year { font-family: var(--serif); font-size: 0.9rem; font-weight: 700; color: var(--accent); flex-shrink: 0; width: 50px; }
+.roadmap-text { font-size: 0.78rem; color: var(--muted); line-height: 1.6; }
+.roadmap-text strong { color: var(--white); display: block; margin-bottom: 2px; }
+#testimonials { background: var(--bg); }
+.testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 64px; }
+.testi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 32px; transition: border-color 0.3s; }
+.testi-card:hover { border-color: var(--border-hi); }
+.testi-stars { color: var(--accent); font-size: 0.9rem; margin-bottom: 18px; letter-spacing: 3px; }
+.testi-quote { font-family: var(--serif); font-size: 0.95rem; font-style: italic; color: var(--muted); line-height: 1.75; margin-bottom: 24px; }
+.testi-author { display: flex; align-items: center; gap: 12px; }
+.testi-ava { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; color: #050507; flex-shrink: 0; }
+.testi-aname { font-size: 0.78rem; font-weight: 700; color: var(--white); }
+.testi-atitle { font-size: 0.65rem; color: var(--dim); margin-top: 2px; }
+#contact { background: var(--bg2); }
+.contact-inner { max-width: 700px; margin: 0 auto; text-align: center; }
+.contact-inner .section-eyebrow { justify-content: center; }
+.contact-inner .section-eyebrow::after { display: none; }
+.contact-title { font-family: var(--serif); font-size: clamp(2.2rem, 5vw, 4rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; margin: 20px 0 16px; }
+.contact-title em { font-style: italic; color: var(--accent); }
+.contact-sub { color: var(--muted); font-size: 0.9rem; line-height: 1.8; margin-bottom: 48px; }
+.contact-form { display: flex; flex-direction: column; gap: 16px; text-align: left; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 8px; }
+.form-label { font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.form-input, .form-select, .form-textarea { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 13px 16px; color: var(--white); font-family: var(--mono); font-size: 0.82rem; outline: none; transition: border-color 0.2s; cursor: none; width: 100%; }
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-select { appearance: none; }
+.form-textarea { resize: vertical; min-height: 120px; }
+.form-submit { background: var(--accent); color: #050507; border: none; border-radius: 8px; padding: 16px; font-family: var(--mono); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; cursor: none; transition: opacity 0.2s, transform 0.2s; margin-top: 8px; width: 100%; }
+.form-submit:hover { opacity: 0.88; transform: translateY(-2px); }
+.contact-alt { margin-top: 48px; padding-top: 40px; border-top: 1px solid var(--border); display: flex; justify-content: center; gap: 48px; flex-wrap: wrap; }
+.contact-method { text-align: center; }
+.contact-method-label { font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
+.contact-method-val { font-size: 0.84rem; color: var(--white); text-decoration: none; transition: color 0.2s; }
+.contact-method-val:hover { color: var(--accent); }
+footer { background: var(--bg); border-top: 1px solid var(--border); padding: 48px 48px 32px; }
+.footer-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 48px; flex-wrap: wrap; gap: 40px; }
+.footer-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.footer-logo-mark { width: 30px; height: 30px; background: var(--accent); border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; color: #050507; }
+.footer-logo-text { font-family: var(--serif); font-size: 0.95rem; font-weight: 700; }
+.footer-tagline { font-size: 0.75rem; color: var(--muted); max-width: 260px; line-height: 1.7; }
+.footer-links { display: flex; gap: 64px; flex-wrap: wrap; }
+.footer-col-title { font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--dim); margin-bottom: 16px; }
+.footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.footer-col ul li a { text-decoration: none; font-size: 0.78rem; color: var(--muted); transition: color 0.2s; }
+.footer-col ul li a:hover { color: var(--white); }
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; padding-top: 28px; border-top: 1px solid var(--border); }
+.footer-copy { font-size: 0.68rem; color: var(--dim); }
+.footer-accent { color: var(--accent); }
+.mobile-nav { display: none; position: fixed; inset: 0; z-index: 99; background: rgba(5,5,7,0.98); flex-direction: column; align-items: center; justify-content: center; gap: 36px; }
+.mobile-nav.open { display: flex; }
+.mobile-nav a { font-family: var(--serif); font-size: 2rem; font-weight: 700; color: var(--white); text-decoration: none; transition: color 0.2s; }
+.mobile-nav a:hover { color: var(--accent); }
+.mobile-close { position: absolute; top: 24px; right: 24px; background: none; border: none; color: var(--white); font-size: 1.6rem; cursor: none; }
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (max-width: 900px) {
+  nav { padding: 18px 24px; }
+  .nav-links { display: none; }
+  .nav-menu-btn { display: block; }
+  section { padding: 80px 24px; }
+  #hero { padding: 120px 24px 60px; }
+  .services-grid, .testi-grid, .pricing-grid { grid-template-columns: 1fr; }
+  .method-grid, .about-grid { grid-template-columns: 1fr; gap: 48px; }
+  .method-visual { position: static; }
+  .work-grid { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  footer { padding: 48px 24px 24px; }
+  .footer-top { flex-direction: column; }
+  .hero-stats { gap: 28px; }
+}
+@media (max-width: 600px) {
+  .hero-title { font-size: 2.2rem; }
+  .hero-stats { flex-direction: column; }
+  .hero-actions { flex-direction: column; align-items: flex-start; }
+  .contact-alt { flex-direction: column; gap: 24px; }
+}
+</style>
+</head>
+<body>
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-mark">জ</div>
+    <span class="nav-logo-text">Borgiyo Jo</span>
+  </a>
+  <div class="nav-links">
+    <a href="#services">Services</a>
+    <a href="#methodology">Methodology</a>
+    <a href="#work">Work</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#about">About</a>
+    <a href="#contact" class="nav-cta">Book a Call →</a>
+  </div>
+  <button class="nav-menu-btn" id="menuBtn">☰</button>
+</nav>
+
+<div class="mobile-nav" id="mobileNav">
+  <button class="mobile-close" id="closeBtn">✕</button>
+  <a href="#services" onclick="closeMobile()">Services</a>
+  <a href="#methodology" onclick="closeMobile()">Methodology</a>
+  <a href="#work" onclick="closeMobile()">Work</a>
+  <a href="#pricing" onclick="closeMobile()">Pricing</a>
+  <a href="#about" onclick="closeMobile()">About</a>
+  <a href="#contact" onclick="closeMobile()">Book a Call</a>
+</div>
+
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-eyebrow"><div class="hero-eyebrow-dot"></div><span>Startup Growth Engineering Studio</span></div>
+  <h1 class="hero-title">We build the <em>execution infrastructure</em> for startups.</h1>
+  <p class="hero-sub">Development. Video-first marketing. Acquisition systems. Unified into one growth engine — so you scale faster, not harder.</p>
+  <div class="hero-actions">
+    <a href="#contact" class="btn-primary">Start Your Launch →</a>
+    <a href="#work" class="btn-secondary">See Our Work</a>
+  </div>
+  <div class="hero-stats">
+    <div><div class="stat-num">3</div><div class="stat-label">Proprietary Systems</div></div>
+    <div><div class="stat-num">$15K+</div><div class="stat-label">Target Monthly Rev.</div></div>
+    <div><div class="stat-num">1</div><div class="stat-label">Unified Partner</div></div>
+    <div><div class="stat-num">90</div><div class="stat-label">Day Launch Sprint</div></div>
+  </div>
+</section>
+
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item"><span>Launch Engine™</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Growth OS™</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Video Conversion System™</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Web &amp; App Development</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>SaaS Architecture</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Motion Design</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Short-Form Content</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Ad Creatives &amp; VSLs</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Funnel Optimization</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Launch Engine™</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Growth OS™</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Video Conversion System™</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Web &amp; App Development</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>SaaS Architecture</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Motion Design</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Short-Form Content</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Ad Creatives &amp; VSLs</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Funnel Optimization</span><div class="marquee-dot"></div></div>
+  </div>
+</div>
+
+<section id="services">
+  <div class="services-header">
+    <div>
+      <div class="section-eyebrow reveal"><span>What We Build</span></div>
+      <h2 class="section-title reveal">Three pillars.<br><em>One engine.</em></h2>
+    </div>
+    <p class="section-sub reveal">Most startups fragment their stack. We consolidate it — so your tech, content, and acquisition work as one unified system.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-num">01</div>
+      <div class="service-icon">⚙️</div>
+      <div class="service-name">Technology Development</div>
+      <p class="service-desc">From MVP to full-scale SaaS — we build the product infrastructure your startup runs on.</p>
+      <ul class="service-items">
+        <li>Web development</li>
+        <li>App development</li>
+        <li>UI/UX design</li>
+        <li>SaaS product development</li>
+        <li>IT consulting</li>
+      </ul>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-num">02</div>
+      <div class="service-icon">🎬</div>
+      <div class="service-name">Creative Production</div>
+      <p class="service-desc">Video-first growth content that converts — cinematic, strategic, and built for distribution.</p>
+      <ul class="service-items">
+        <li>Motion design</li>
+        <li>Launch &amp; promo videos</li>
+        <li>Short-form content systems</li>
+        <li>Ad creatives &amp; VSLs</li>
+        <li>UGC production</li>
+      </ul>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-num">03</div>
+      <div class="service-icon">📈</div>
+      <div class="service-name">Marketing &amp; Growth</div>
+      <p class="service-desc">Acquisition systems, funnel strategy, and analytics — built to scale revenue predictably.</p>
+      <ul class="service-items">
+        <li>Digital marketing</li>
+        <li>Content analytics</li>
+        <li>Funnel optimization</li>
+        <li>YouTube &amp; promotional</li>
+        <li>Growth consulting</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="methodology">
+  <div class="section-eyebrow reveal"><span>Our Framework</span></div>
+  <h2 class="section-title reveal">The Launch Engine<span style="color:var(--accent)">™</span></h2>
+  <p class="section-sub reveal">A battle-tested system for taking startups from zero to traction — fast. No guessing. No fragmented vendors.</p>
+  <div class="method-grid">
+    <div class="method-steps reveal">
+      <div class="method-step"><div class="step-num">01</div><div class="method-step-body"><div class="method-step-name">Strategy &amp; Positioning</div><p class="method-step-desc">We audit your market, define your niche, and craft a positioning stack that makes you the only logical choice.</p></div><div class="method-arrow">→</div></div>
+      <div class="method-step"><div class="step-num">02</div><div class="method-step-body"><div class="method-step-name">Product Build</div><p class="method-step-desc">MVP website, app, or SaaS — engineered for speed-to-market and conversion from day one.</p></div><div class="method-arrow">→</div></div>
+      <div class="method-step"><div class="step-num">03</div><div class="method-step-body"><div class="method-step-name">Video Launch System</div><p class="method-step-desc">A cinematic launch package — hero video, ad creatives, and short-form content engine ready to deploy.</p></div><div class="method-arrow">→</div></div>
+      <div class="method-step"><div class="step-num">04</div><div class="method-step-body"><div class="method-step-name">Acquisition &amp; Funnel</div><p class="method-step-desc">Paid ads, organic content, and funnel optimization working in sync to turn traffic into revenue.</p></div><div class="method-arrow">→</div></div>
+      <div class="method-step"><div class="step-num">05</div><div class="method-step-body"><div class="method-step-name">Analyze &amp; Scale</div><p class="method-step-desc">Monthly reporting, performance loops, and a Growth OS™ that compounds results over time.</p></div><div class="method-arrow">→</div></div>
+    </div>
+    <div class="method-visual reveal">
+      <div class="method-box">
+        <div class="method-box-title">Signature System</div>
+        <div class="engine-name">Growth OS<span class="engine-tm">™</span></div>
+        <p class="engine-desc">Our proprietary operating system for startup growth. Three modules. One unified output: predictable, compounding revenue.</p>
+        <div class="engine-phases">
+          <div class="engine-phase"><div class="phase-dot" style="background:var(--accent)"></div><div class="phase-text"><strong>Phase 1 — Foundation</strong>Clarity, positioning, first revenue signal</div></div>
+          <div class="engine-phase"><div class="phase-dot" style="background:var(--accent2)"></div><div class="phase-text"><strong>Phase 2 — Momentum</strong>Consistent leads, retainer clients, authority</div></div>
+          <div class="engine-phase"><div class="phase-dot" style="background:#ff3c5f"></div><div class="phase-text"><strong>Phase 3 — Scale</strong>Predictable revenue, SaaS direction, investor-ready</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="services-header">
+    <div>
+      <div class="section-eyebrow reveal"><span>Case Studies</span></div>
+      <h2 class="section-title reveal">Selected <em>work.</em></h2>
+    </div>
+    <p class="section-sub reveal">Concept-to-execution case studies. Strategy, visuals, and outcome logic — every project tells a growth story.</p>
+  </div>
+  <div class="work-grid">
+    <div class="work-item reveal">
+      <div class="work-item-bg" style="background:linear-gradient(135deg,#0a1628,#001840);width:100%;height:100%;"><div style="text-align:center;padding:40px"><div style="font-size:3rem;margin-bottom:8px">🚀</div><div style="font-family:Georgia,serif;font-size:1.1rem;color:rgba(255,255,255,0.25)">AI SaaS Launch Concept</div></div></div>
+      <div class="work-overlay"><div class="work-label">SaaS · Launch</div><div class="work-title">AI SaaS Launch Concept</div><div class="work-type">Strategy → Brand → Launch Video → Funnel</div></div>
+      <div class="work-always"><span class="work-tag">Concept Project</span></div>
+    </div>
+    <div class="work-item reveal">
+      <div class="work-item-bg" style="background:linear-gradient(135deg,#0f1a0a,#0a2800);width:100%;height:100%;"><div style="text-align:center;padding:40px"><div style="font-size:3rem;margin-bottom:8px">🎬</div><div style="font-family:Georgia,serif;font-size:1.1rem;color:rgba(255,255,255,0.25)">Ecommerce Growth Sprint</div></div></div>
+      <div class="work-overlay"><div class="work-label">Ecommerce · Growth</div><div class="work-title">Ecommerce Growth Sprint</div><div class="work-type">Short-form content · Ad Creatives · Analytics</div></div>
+      <div class="work-always"><span class="work-tag">Concept Project</span></div>
+    </div>
+    <div class="work-item reveal">
+      <div class="work-item-bg" style="background:linear-gradient(135deg,#1a0a00,#2a1000);width:100%;height:100%;"><div style="text-align:center;padding:40px"><div style="font-size:3rem;margin-bottom:8px">📱</div><div style="font-family:Georgia,serif;font-size:1.1rem;color:rgba(255,255,255,0.25)">Startup MVP Build</div></div></div>
+      <div class="work-overlay"><div class="work-label">Tech · MVP</div><div class="work-title">Startup MVP Build</div><div class="work-type">UI/UX → Web Dev → Launch System</div></div>
+      <div class="work-always"><span class="work-tag">Concept Project</span></div>
+    </div>
+    <div class="work-item reveal">
+      <div class="work-item-bg" style="background:linear-gradient(135deg,#0a001a,#140028);width:100%;height:100%;"><div style="text-align:center;padding:40px"><div style="font-size:3rem;margin-bottom:8px">⚡</div><div style="font-family:Georgia,serif;font-size:1.1rem;color:rgba(255,255,255,0.25)">Founder Brand System</div></div></div>
+      <div class="work-overlay"><div class="work-label">Brand · Content</div><div class="work-title">Founder Brand System</div><div class="work-type">Brand Identity · 9-Post Grid · Authority Stack</div></div>
+      <div class="work-always"><span class="work-tag">Concept Project</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="section-eyebrow reveal"><span>Offer Structure</span></div>
+  <h2 class="section-title reveal">Pick your <em>growth tier.</em></h2>
+  <p class="section-sub reveal">Every package is productized, outcome-focused, and built around your stage of growth.</p>
+  <div class="pricing-grid">
+    <div class="pricing-card reveal">
+      <div class="pricing-tier">Tier 01</div>
+      <div class="pricing-name">Launch Engine<span class="pricing-tm">™</span></div>
+      <div class="pricing-price">$3K<span>–$10K</span></div>
+      <div class="pricing-billing">One-time project fee</div>
+      <div class="pricing-divider"></div>
+      <ul class="pricing-features">
+        <li>MVP website or app</li>
+        <li>Brand visual system</li>
+        <li>Launch video package</li>
+        <li>Ad creative framework</li>
+        <li>Funnel strategy &amp; setup</li>
+        <li>90-day growth roadmap</li>
+      </ul>
+      <a href="#contact" class="pricing-btn pricing-btn-outline">Apply Now →</a>
+    </div>
+    <div class="pricing-card featured reveal">
+      <div class="featured-badge">Most Popular</div>
+      <div class="pricing-tier">Tier 02</div>
+      <div class="pricing-name">Growth OS<span class="pricing-tm">™</span></div>
+      <div class="pricing-price">$2K<span>–$5K/mo</span></div>
+      <div class="pricing-billing">Monthly retainer · cancel anytime</div>
+      <div class="pricing-divider"></div>
+      <ul class="pricing-features">
+        <li>Ongoing short-form content</li>
+        <li>Monthly content analytics</li>
+        <li>UGC production pipeline</li>
+        <li>Ad performance optimization</li>
+        <li>Funnel adjustments</li>
+        <li>Weekly strategy calls</li>
+        <li>Monthly growth report</li>
+      </ul>
+      <a href="#contact" class="pricing-btn pricing-btn-filled">Start Growing →</a>
+    </div>
+    <div class="pricing-card reveal">
+      <div class="pricing-tier">Tier 03</div>
+      <div class="pricing-name">Scale Package</div>
+      <div class="pricing-price" style="font-size:1.6rem">Custom</div>
+      <div class="pricing-billing">High-ticket · strategic partnership</div>
+      <div class="pricing-divider"></div>
+      <ul class="pricing-features">
+        <li>SaaS product development</li>
+        <li>Automation systems</li>
+        <li>Full growth consulting</li>
+        <li>Investor narrative prep</li>
+        <li>Team build support</li>
+        <li>Priority execution pipeline</li>
+      </ul>
+      <a href="#contact" class="pricing-btn pricing-btn-outline">Let's Talk →</a>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="section-eyebrow reveal"><span>About Us</span></div>
+  <div class="about-grid">
+    <div class="reveal">
+      <div class="about-card">
+        <div class="about-card-header">
+          <div class="about-avatar">জ</div>
+          <div>
+            <div class="about-name">Rashib Rohan</div>
+            <div class="about-role">Founder &amp; Growth Strategist</div>
+          </div>
+        </div>
+        <p class="about-quote">"We are not building an agency. We are building distribution and cashflow infrastructure for the next generation of startups."</p>
+        <div class="about-stats">
+          <div class="about-stat"><div class="about-stat-num">3</div><div class="about-stat-label">Core Systems</div></div>
+          <div class="about-stat"><div class="about-stat-num">90</div><div class="about-stat-label">Day Sprint</div></div>
+          <div class="about-stat"><div class="about-stat-num">BD</div><div class="about-stat-label">Global Clients</div></div>
+          <div class="about-stat"><div class="about-stat-num">Y3</div><div class="about-stat-label">SaaS Vision</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <h2 class="section-title">The studio behind your <em>growth.</em></h2>
+      <p class="about-narrative"><strong>Borgiyo Jo</strong> is a Startup Growth Engineering Studio — not an agency. We don't sell services. We build systems. Development, creative production, and marketing acquisition merged into one unified execution engine.</p>
+      <p class="about-narrative">Founded by <strong>Rashib Rohan</strong>, structured for international clients, and built to evolve from a high-margin service studio into a scalable SaaS company.</p>
+      <div class="roadmap">
+        <div class="roadmap-item"><div class="roadmap-year">Y1</div><div class="roadmap-text"><strong>Authority &amp; Client Base</strong>Global positioning, first retainer clients, $15K–$30K/mo revenue</div></div>
+        <div class="roadmap-item"><div class="roadmap-year">Y2</div><div class="roadmap-text"><strong>SaaS Launch</strong>Proprietary tools, productized systems, recurring revenue expansion</div></div>
+        <div class="roadmap-item"><div class="roadmap-year">Y3</div><div class="roadmap-text"><strong>Hybrid Agency + Product</strong>High-valuation positioning, investor traction, global scale</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="testimonials">
+  <div class="section-eyebrow reveal"><span>What Founders Say</span></div>
+  <h2 class="section-title reveal">Built on <em>results.</em></h2>
+  <div class="testi-grid">
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">"Borgiyo Jo didn't just build our landing page — they gave us a complete launch system. The video content alone drove our first 500 signups."</p>
+      <div class="testi-author"><div class="testi-ava" style="background:var(--accent)">A</div><div><div class="testi-aname">Alex M.</div><div class="testi-atitle">Founder, AI SaaS Startup</div></div></div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">"We replaced 4 vendors with one. The Growth OS retainer pays for itself every month. Most focused team we've ever worked with."</p>
+      <div class="testi-author"><div class="testi-ava" style="background:var(--accent2)">S</div><div><div class="testi-aname">Sara K.</div><div class="testi-atitle">CEO, Ecommerce Brand</div></div></div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">"They think like founders, not vendors. The strategy sessions alone changed how we position our product. Highly recommend for any early-stage team."</p>
+      <div class="testi-author"><div class="testi-ava" style="background:#ff8c47">J</div><div><div class="testi-aname">James T.</div><div class="testi-atitle">Co-founder, Tech Startup</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="contact-inner">
+    <div class="section-eyebrow reveal"><span>Work With Us</span></div>
+    <h2 class="contact-title reveal">Ready to <em>launch?</em></h2>
+    <p class="contact-sub reveal">Tell us about your startup. We'll respond within 24 hours with a tailored growth plan — no fluff, no templates.</p>
+    <form class="contact-form reveal" onsubmit="handleForm(event)">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-input" placeholder="Your name" required></div>
+        <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" placeholder="you@startup.com" required></div>
+      </div>
+      <div class="form-group"><label class="form-label">Company / Startup Name</label><input type="text" class="form-input" placeholder="Your startup name"></div>
+      <div class="form-group">
+        <label class="form-label">What stage are you at?</label>
+        <select class="form-select"><option value="">Select stage...</option><option>Idea / Pre-launch</option><option>MVP built, need growth</option><option>Revenue, need to scale</option><option>Funded, need execution</option></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">What do you need most?</label>
+        <select class="form-select"><option value="">Select service...</option><option>Launch Engine™ (One-time project)</option><option>Growth OS™ (Monthly retainer)</option><option>Scale Package (Custom)</option><option>Not sure — advise me</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Tell us about your startup</label><textarea class="form-textarea" placeholder="What are you building? What problem are you solving? What's blocking your growth?"></textarea></div>
+      <button type="submit" class="form-submit">Send &amp; Book a Call →</button>
+    </form>
+    <div class="contact-alt reveal">
+      <div class="contact-method"><div class="contact-method-label">Email</div><a href="/cdn-cgi/l/email-protection#b4dcd1d8d8dbf4d6dbc6d3ddcddbdedb9ad0ddd3ddc0d5d8" class="contact-method-val"><span class="__cf_email__" data-cfemail="e78f828b8b88a7858895808e9e888d88c9838e808e93868b">[email&#160;protected]</span></a></div>
+      <div class="contact-method"><div class="contact-method-label">Website</div><a href="#" class="contact-method-val">borgiyojo.digital</a></div>
+      <div class="contact-method"><div class="contact-method-label">Based In</div><span class="contact-method-val">Dhaka, Bangladesh · Global</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo"><div class="footer-logo-mark">জ</div><span class="footer-logo-text">Borgiyo Jo</span></div>
+      <p class="footer-tagline">Building the execution infrastructure for startups — merging development, content, and acquisition into a unified growth system.</p>
+    </div>
+    <div class="footer-links">
+      <div class="footer-col"><div class="footer-col-title">Services</div><ul><li><a href="#services">Tech Development</a></li><li><a href="#services">Creative Production</a></li><li><a href="#services">Marketing &amp; Growth</a></li><li><a href="#pricing">Pricing</a></li></ul></div>
+      <div class="footer-col"><div class="footer-col-title">Company</div><ul><li><a href="#methodology">Methodology</a></li><li><a href="#work">Work</a></li><li><a href="#about">About</a></li><li><a href="#contact">Contact</a></li></ul></div>
+      <div class="footer-col"><div class="footer-col-title">Systems</div><ul><li><a href="#pricing">Launch Engine™</a></li><li><a href="#pricing">Growth OS™</a></li><li><a href="#pricing">Scale Package</a></li></ul></div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 <span class="footer-accent">Borgiyo Jo</span> · borgiyojo.digital</div>
+    <div class="footer-copy">Dhaka, Bangladesh · Built for global founders.</div>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+const cur = document.getElementById('cur');
+const ring = document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+function animRing(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing);}
+animRing();
+const navbar=document.getElementById('navbar');
+window.addEventListener('scroll',()=>{navbar.classList.toggle('scrolled',window.scrollY>40);});
+document.getElementById('menuBtn').addEventListener('click',()=>document.getElementById('mobileNav').classList.add('open'));
+document.getElementById('closeBtn').addEventListener('click',closeMobile);
+function closeMobile(){document.getElementById('mobileNav').classList.remove('open');}
+const observer=new IntersectionObserver((entries)=>{entries.forEach((e,i)=>{if(e.isIntersecting){const idx=e.target.dataset.idx||0;setTimeout(()=>e.target.classList.add('visible'),idx*90);}});},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach((el,i)=>{const siblings=Array.from(el.parentElement.querySelectorAll('.reveal'));el.dataset.idx=siblings.indexOf(el);observer.observe(el);});
+function handleForm(e){e.preventDefault();const btn=e.target.querySelector('.
